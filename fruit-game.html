@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruit Catch Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(#87ceeb, #fff);
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    #scoreboard {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 20px;
+      z-index: 10;
+    }
+    .fruit {
+      position: absolute;
+      font-size: 32px;
+      cursor: pointer;
+      user-select: none;
+    }
+    #gameover {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 15px;
+      display: none;
+      font-size: 24px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: orange;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="scoreboard">Score: <span id="score">0</span> | Missed: <span id="missed">0</span></div>
+  <div id="gameover">
+    <p>Game Over 😢</p>
+    <p>Your Score: <span id="finalScore"></span></p>
+    <button onclick="restartGame()">Restart</button>
+  </div>
+
+  <script>
+    const fruits = ["🍎","🍌","🍇","🍓","🍒","🍍","🥝","🍑","🍉"];
+    let score = 0;
+    let missed = 0;
+    let gameInterval;
+    const scoreEl = document.getElementById("score");
+    const missedEl = document.getElementById("missed");
+    const gameoverEl = document.getElementById("gameover");
+    const finalScoreEl = document.getElementById("finalScore");
+
+    function startGame() {
+      score = 0;
+      missed = 0;
+      scoreEl.textContent = score;
+      missedEl.textContent = missed;
+      gameoverEl.style.display = "none";
+
+      gameInterval = setInterval(spawnFruit, 1000);
+    }
+
+    function spawnFruit() {
+      const fruit = document.createElement("div");
+      fruit.classList.add("fruit");
+      fruit.textContent = fruits[Math.floor(Math.random()*fruits.length)];
+      fruit.style.left = Math.random() * (window.innerWidth - 40) + "px";
+      fruit.style.top = "-40px";
+      document.body.appendChild(fruit);
+
+      let fallSpeed = 2 + Math.random() * 3;
+      let fall = setInterval(() => {
+        let top = parseFloat(fruit.style.top);
+        if (top > window.innerHeight - 40) {
+          clearInterval(fall);
+          document.body.removeChild(fruit);
+          missed++;
+          missedEl.textContent = missed;
+          if (missed >= 3) endGame();
+        } else {
+          fruit.style.top = top + fallSpeed + "px";
+        }
+      }, 20);
+
+      fruit.addEventListener("click", () => {
+        score++;
+        scoreEl.textContent = score;
+        clearInterval(fall);
+        document.body.removeChild(fruit);
+      });
+    }
+
+    function endGame() {
+      clearInterval(gameInterval);
+      document.querySelectorAll(".fruit").forEach(fruit => fruit.remove());
+      finalScoreEl.textContent = score;
+      gameoverEl.style.display = "block";
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
